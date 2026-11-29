@@ -79,6 +79,106 @@
         .hidden {
             display: none !important;
         }
+
+        /* FORMULARIO PARA AROA */
+
+        #formulario {
+            position: fixed;
+            z-index: 8;
+            bottom: 4%;
+            left: 5%;
+            width: 90%;
+            max-width: 430px;
+            margin: 0 auto;
+            padding: 20px;
+            background: rgba(10, 10, 10, .94);
+            border: 1px solid #d9aa50;
+            border-radius: 18px;
+            color: #ffe5a0;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+            box-shadow: 0 0 25px rgba(218, 170, 80, .12);
+        }
+
+        #formulario.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #formulario h2 {
+            font-size: 21px;
+            margin: 0 0 10px;
+            text-shadow: 0 0 10px #d49a35;
+        }
+
+        #formulario p {
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        #respuesta {
+            display: block;
+            width: 100%;
+            min-height: 85px;
+            padding: 12px;
+            background: #171717;
+            border: 1px solid #8b713f;
+            border-radius: 9px;
+            color: white;
+            font-size: 16px;
+            font-family: Arial, sans-serif;
+            resize: vertical;
+            outline: none;
+        }
+
+        #respuesta:focus {
+            border-color: #ffe3a0;
+        }
+
+        #respuesta::placeholder {
+            color: #888;
+        }
+
+        #enviar {
+            margin-top: 12px;
+            padding: 12px 25px;
+            background: #d9aa50;
+            color: #000;
+            border: none;
+            border-radius: 25px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform .2s ease;
+        }
+
+        #enviar:active {
+            transform: scale(.96);
+        }
+
+        #enviar:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        #estado {
+            font-size: 13px;
+            margin-bottom: 0;
+            min-height: 18px;
+        }
+
+        @media (max-height: 600px) {
+            #formulario {
+                bottom: 2%;
+                padding: 12px;
+            }
+
+            #respuesta {
+                min-height: 55px;
+            }
+        }
     </style>
 </head>
 
@@ -91,11 +191,115 @@
     </div>
 
     <div id="message">
-        Para que veas que los informáticos sí somos productivos Aroa 
+        Para que veas que los informáticos sí somos productivos Aroa
     </div>
+
+    <!-- FORMULARIO -->
+
+    <div id="formulario" class="hidden">
+
+        <h2>Una última cosita...</h2>
+
+        <p>¿Dónde te gustaría ir?</p>
+
+        <form id="form">
+
+            <textarea
+                id="respuesta"
+                placeholder="Cuéntame tu idea..."
+                required
+                maxlength="500"
+            ></textarea>
+
+            <button id="enviar" type="submit">
+                Enviar respuesta 🌻
+            </button>
+
+        </form>
+
+        <p id="estado"></p>
+
+    </div>
+
+    <!-- ANIMACIÓN ORIGINAL -->
 
     <script src="bouquet.js"></script>
 
-</body>
+    <!-- CONEXIÓN CON GOOGLE SHEETS -->
 
+    <script>
+
+        const formulario = document.getElementById("formulario");
+        const form = document.getElementById("form");
+        const estado = document.getElementById("estado");
+        const enviar = document.getElementById("enviar");
+        const respuesta = document.getElementById("respuesta");
+
+        const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbwyGG8ma0ZkO_KdWLm1XdJZv92C4Zrp_TvZ-TbQEsmhGbUPvWNxUN4cuq-PEXWtVt_V/exec";
+
+        // Mostrar el formulario después de descubrir el ramo
+
+        document.getElementById("discover").addEventListener("click", () => {
+
+            setTimeout(() => {
+
+                formulario.classList.remove("hidden");
+
+                requestAnimationFrame(() => {
+                    formulario.classList.add("visible");
+                });
+
+            }, 16000);
+
+        });
+
+        // Enviar respuesta a Google Sheets
+
+        form.addEventListener("submit", async (e) => {
+
+            e.preventDefault();
+
+            const texto = respuesta.value.trim();
+
+            if (!texto) return;
+
+            enviar.disabled = true;
+            enviar.textContent = "Enviando...";
+            estado.textContent = "";
+
+            try {
+
+                await fetch(URL_SCRIPT, {
+
+                    method: "POST",
+                    mode: "no-cors",
+
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+
+                    body: new URLSearchParams({
+                        respuesta: texto
+                    })
+
+                });
+
+                estado.textContent = "¡Respuesta enviada! Gracias 🌻";
+
+                form.reset();
+
+            } catch (error) {
+
+                estado.textContent = "Ha habido un problema. Inténtalo otra vez.";
+
+            }
+
+            enviar.disabled = false;
+            enviar.textContent = "Enviar respuesta 🌻";
+
+        });
+
+    </script>
+
+</body>
 </html>
