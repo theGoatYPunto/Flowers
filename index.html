@@ -29,6 +29,8 @@
             height: 100%;
         }
 
+        /* PANTALLA INICIAL */
+
         #gate {
             position: fixed;
             inset: 0;
@@ -55,6 +57,8 @@
         #discover:active {
             transform: scale(.96);
         }
+
+        /* MENSAJE PRINCIPAL */
 
         #message {
             position: fixed;
@@ -194,6 +198,15 @@
             margin-bottom: 0;
         }
 
+        /* MENSAJE FINAL */
+
+        #mensajeFinal {
+            color: #ffe5a0;
+            font-size: 17px;
+            line-height: 1.7;
+            text-shadow: 0 0 12px #d49a35;
+        }
+
         @media (max-height: 600px) {
             #formulario {
                 bottom: 2%;
@@ -261,11 +274,14 @@
 
     <script src="bouquet.js"></script>
 
-    <!-- FUNCIONALIDAD -->
+    <!-- FUNCIONALIDAD Y GOOGLE SHEETS -->
 
     <script>
 
         const discover = document.getElementById("discover");
+        const gate = document.getElementById("gate");
+        const message = document.getElementById("message");
+
         const misterio = document.getElementById("misterio");
         const formulario = document.getElementById("formulario");
 
@@ -276,9 +292,19 @@
 
         const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbxSsW0oueRiQ9HaO7iBhmSKob4vQHeJTpdUMaRLxPphUKp6FW_5s5C-C4rsVz6pqK6s/exec";
 
-        // Mostrar el botón misterioso después de descubrir las flores.
+        // DESCUBRIR EL SECRETO
 
         discover.addEventListener("click", () => {
+
+            gate.style.opacity = "0";
+
+            setTimeout(() => {
+                gate.classList.add("hidden");
+            }, 1200);
+
+            message.classList.add("visible");
+
+            // Mostrar el botón misterioso a los 16 segundos.
 
             setTimeout(() => {
 
@@ -292,7 +318,7 @@
 
         });
 
-        // Mostrar el formulario al pulsar el botón misterioso.
+        // ABRIR EL FORMULARIO
 
         misterio.addEventListener("click", () => {
 
@@ -311,7 +337,7 @@
 
         });
 
-        // Enviar la respuesta a Google Sheets.
+        // ENVIAR RESPUESTA A GOOGLE SHEETS
 
         form.addEventListener("submit", async (e) => {
 
@@ -344,9 +370,13 @@
 
                 });
 
-                // Mensaje final.
+                // OCULTAR EL FORMULARIO
 
                 form.classList.add("hidden");
+
+                // MOSTRAR EL MENSAJE FINAL
+
+                estado.id = "mensajeFinal";
 
                 estado.textContent =
                     "Gracias por tu respuesta, guapísima 😘, el sábado veremos si has acertado.";
