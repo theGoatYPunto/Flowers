@@ -80,26 +80,55 @@
             display: none !important;
         }
 
-        /* FORMULARIO PARA AROA */
+        /* BOTÓN MISTERIOSO */
+
+        #misterio {
+            position: fixed;
+            z-index: 8;
+            bottom: 5%;
+            left: 50%;
+            transform: translate(-50%, 20px);
+            padding: 15px 35px;
+            color: #ffe3a0;
+            background: rgba(10, 10, 10, .95);
+            border: 1px solid #d9aa50;
+            border-radius: 40px;
+            font-size: 20px;
+            letter-spacing: 3px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(218, 170, 80, .2);
+            opacity: 0;
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+        #misterio.visible {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        #misterio:active {
+            transform: translate(-50%, 0) scale(.96);
+        }
+
+        /* FORMULARIO */
 
         #formulario {
             position: fixed;
-            z-index: 8;
-            bottom: 4%;
+            z-index: 9;
+            bottom: 5%;
             left: 5%;
             width: 90%;
             max-width: 430px;
-            margin: 0 auto;
-            padding: 20px;
-            background: rgba(10, 10, 10, .94);
+            padding: 22px;
+            background: rgba(10, 10, 10, .96);
             border: 1px solid #d9aa50;
             border-radius: 18px;
             color: #ffe5a0;
             text-align: center;
+            box-shadow: 0 0 25px rgba(218, 170, 80, .15);
             opacity: 0;
             transform: translateY(20px);
             transition: opacity 1s ease, transform 1s ease;
-            box-shadow: 0 0 25px rgba(218, 170, 80, .12);
         }
 
         #formulario.visible {
@@ -109,19 +138,15 @@
 
         #formulario h2 {
             font-size: 21px;
-            margin: 0 0 10px;
+            margin: 0 0 15px;
+            line-height: 1.4;
             text-shadow: 0 0 10px #d49a35;
-        }
-
-        #formulario p {
-            font-size: 15px;
-            line-height: 1.5;
         }
 
         #respuesta {
             display: block;
             width: 100%;
-            min-height: 85px;
+            min-height: 90px;
             padding: 12px;
             background: #171717;
             border: 1px solid #8b713f;
@@ -142,7 +167,7 @@
         }
 
         #enviar {
-            margin-top: 12px;
+            margin-top: 15px;
             padding: 12px 25px;
             background: #d9aa50;
             color: #000;
@@ -164,19 +189,19 @@
         }
 
         #estado {
-            font-size: 13px;
+            font-size: 15px;
+            line-height: 1.6;
             margin-bottom: 0;
-            min-height: 18px;
         }
 
         @media (max-height: 600px) {
             #formulario {
                 bottom: 2%;
-                padding: 12px;
+                padding: 14px;
             }
 
             #respuesta {
-                min-height: 55px;
+                min-height: 60px;
             }
         }
     </style>
@@ -186,21 +211,32 @@
 
     <canvas id="screen"></canvas>
 
+    <!-- PANTALLA INICIAL -->
+
     <div id="gate">
         <button id="discover">Descubrir secreto</button>
     </div>
 
+    <!-- MENSAJE PRINCIPAL -->
+
     <div id="message">
-        Para que veas que los informáticos sí somos productivos Aroa
+        Para que veas que los informáticos sí somos productivos, Aroa.
     </div>
+
+    <!-- BOTÓN MISTERIOSO -->
+
+    <button id="misterio" class="hidden">
+        ????
+    </button>
 
     <!-- FORMULARIO -->
 
     <div id="formulario" class="hidden">
 
-        <h2>Una última cosita...</h2>
-
-        <p>¿Dónde te gustaría ir?</p>
+        <h2>
+            ¿Dónde crees que vamos a ir?
+            ¿O dónde te gustaría ir?
+        </h2>
 
         <form id="form">
 
@@ -225,35 +261,57 @@
 
     <script src="bouquet.js"></script>
 
-    <!-- CONEXIÓN CON GOOGLE SHEETS -->
+    <!-- FUNCIONALIDAD -->
 
     <script>
 
+        const discover = document.getElementById("discover");
+        const misterio = document.getElementById("misterio");
         const formulario = document.getElementById("formulario");
+
         const form = document.getElementById("form");
+        const respuesta = document.getElementById("respuesta");
         const estado = document.getElementById("estado");
         const enviar = document.getElementById("enviar");
-        const respuesta = document.getElementById("respuesta");
 
-        const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbxSsW0oueRiQ9HaO7iBhmSKob4vQHeJTpdUMaRLxPphUKp6FW_5s5C-C4rsVz6pqK6s/exec";
+        const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbwyGG8ma0ZkO_KdWLm1XdJZv92C4Zrp_TvZ-TbQEsmhGbUPvWNxUN4cuq-PEXWtVt_V/exec";
 
-        // Mostrar el formulario después de descubrir el ramo
+        // Mostrar el botón misterioso después de descubrir las flores.
 
-        document.getElementById("discover").addEventListener("click", () => {
+        discover.addEventListener("click", () => {
 
             setTimeout(() => {
 
-                formulario.classList.remove("hidden");
+                misterio.classList.remove("hidden");
 
                 requestAnimationFrame(() => {
-                    formulario.classList.add("visible");
+                    misterio.classList.add("visible");
                 });
 
             }, 16000);
 
         });
 
-        // Enviar respuesta a Google Sheets
+        // Mostrar el formulario al pulsar el botón misterioso.
+
+        misterio.addEventListener("click", () => {
+
+            misterio.classList.remove("visible");
+
+            setTimeout(() => {
+
+                misterio.classList.add("hidden");
+                formulario.classList.remove("hidden");
+
+                requestAnimationFrame(() => {
+                    formulario.classList.add("visible");
+                });
+
+            }, 500);
+
+        });
+
+        // Enviar la respuesta a Google Sheets.
 
         form.addEventListener("submit", async (e) => {
 
@@ -261,7 +319,9 @@
 
             const texto = respuesta.value.trim();
 
-            if (!texto) return;
+            if (!texto) {
+                return;
+            }
 
             enviar.disabled = true;
             enviar.textContent = "Enviando...";
@@ -284,22 +344,27 @@
 
                 });
 
-                estado.textContent = "¡Respuesta enviada! Gracias 🌻";
+                // Mensaje final.
 
-                form.reset();
+                form.classList.add("hidden");
+
+                estado.textContent =
+                    "Gracias por tu respuesta, guapísima 😘, el sábado veremos si has acertado.";
 
             } catch (error) {
 
-                estado.textContent = "Ha habido un problema. Inténtalo otra vez.";
+                estado.textContent =
+                    "Ha habido un problema. Inténtalo otra vez.";
+
+                enviar.disabled = false;
+                enviar.textContent = "Enviar respuesta 🌻";
 
             }
-
-            enviar.disabled = false;
-            enviar.textContent = "Enviar respuesta 🌻";
 
         });
 
     </script>
 
 </body>
+
 </html>
